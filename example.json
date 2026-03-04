@@ -1,0 +1,31 @@
+{
+  "id": 1,
+  "name": "示例文档",
+  "version": "1.0.0",
+  "description": "这是一个JSON格式的示例文档",
+  "data": {
+    "users": [
+      {
+        "id": 1,
+        "name": "张三",
+        "email": "zhangsan@example.com",
+        "age": 30,
+        "active": true
+      },
+      {
+        "id": 2,
+        "name": "李四",
+        "email": "lisi@example.com",
+        "age": 25,
+        "active": false
+      }
+    ],
+    "settings": {
+      "theme": "dark",
+      "language": "zh-CN",
+      "notifications": true
+    }
+  },
+  "createdAt": "2026-01-20T00:00:00Z",
+  "updatedAt": "2026-01-20T00:00:00Z"
+}

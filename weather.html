@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>天气查询应用</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .search-box {
+            background: white;
+            border-radius: 50px;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            max-width: 500px;
+            margin: 0 auto 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .search-box input {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-size: 1.1rem;
+            padding: 10px;
+        }
+
+        .search-box button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .search-box button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .weather-container {
+            display: none;
+        }
+
+        .weather-container.active {
+            display: block;
+        }
+
+        .current-weather {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        .city-name {
+            font-size: 2rem;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .current-date {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .weather-icon-large {
+            font-size: 6rem;
+            margin: 20px 0;
+        }
+
+        .temperature {
+            font-size: 4rem;
+            font-weight: bold;
+            color: #667eea;
+            margin: 10px 0;
+        }
+
+        .weather-desc {
+            font-size: 1.3rem;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .temp-range {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .temp-item {
+            text-align: center;
+        }
+
+        .temp-item .label {
+            color: #999;
+            font-size: 0.9rem;
+        }
+
+        .temp-item .value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .forecast-title {
+            color: white;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .forecast-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+        }
+
+        .forecast-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .forecast-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .forecast-date {
+            font-size: 1rem;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .forecast-icon {
+            font-size: 3rem;
+            margin: 10px 0;
+        }
+
+        .forecast-weather {
+            font-size: 1rem;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .forecast-temp {
+            font-size: 0.9rem;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            color: white;
+            font-size: 1.2rem;
+            margin: 30px 0;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .error {
+            display: none;
+            background: #ff6b6b;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .error.active {
+            display: block;
+        }
+
+        .notice {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+
+        .api-status {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 0.85rem;
+        }
+
+        .api-status.success {
+            background: rgba(76, 175, 80, 0.3);
+        }
+
+        .api-status.error {
+            background: rgba(244, 67, 54, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .temperature {
+                font-size: 3rem;
+            }
+
+            .weather-icon-large {
+                font-size: 4rem;
+            }
+
+            .forecast-container {
+                grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌤️ 天气查询应用</h1>
+            <p>查询全球任意城市未来7天天气预报</p>
+        </div>
+
+        <div class="search-box">
+            <input type="text" id="cityInput" placeholder="请输入城市名称（如：北京、上海、南京）" />
+            <button onclick="searchWeather()">查询天气</button>
+        </div>
+
+        <div class="api-status" id="apiStatus">
+            正在连接后端API...
+        </div>
+
+        <div class="loading" id="loading">
+            正在查询天气数据...
+        </div>
+
+        <div class="error" id="error">
+            无法获取天气数据，请检查城市名称是否正确。
+        </div>
+
+        <div class="weather-container" id="weatherContainer">
+            <div class="current-weather">
+                <div class="city-name" id="cityName"></div>
+                <div class="current-date" id="currentDate"></div>
+                <div class="weather-icon-large" id="currentIcon"></div>
+                <div class="temperature" id="currentTemp"></div>
+                <div class="weather-desc" id="weatherDesc"></div>
+                <div class="temp-range">
+                    <div class="temp-item">
+                        <div class="label">最高温度</div>
+                        <div class="value" id="maxTemp"></div>
+                    </div>
+                    <div class="temp-item">
+                        <div class="label">最低温度</div>
+                        <div class="value" id="minTemp"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="forecast-title">未来7天天气预报</div>
+            <div class="forecast-container" id="forecastContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        // 天气图标映射
+        const weatherIcons = {
+            '晴': '☀️',
+            '多云': '☁️',
+            '阴': '☁️',
+            '小雨': '🌧️',
+            '中雨': '🌧️',
+            '大雨': '🌧️',
+            '暴雨': '🌧️',
+            '雷阵雨': '⛈️',
+            '小雪': '❄️',
+            '中雪': '❄️',
+            '大雪': '❄️',
+            '暴雪': '❄️',
+            '雾': '🌫️',
+            '霾': '🌫️',
+            '沙尘暴': '🌫️',
+            '晴': '☀️',
+            'Clear': '☀️',
+            'Clouds': '☁️',
+            'Rain': '🌧️',
+            'Drizzle': '🌦️',
+            'Thunderstorm': '⛈️',
+            'Snow': '❄️',
+            'Mist': '🌫️'
+        };
+
+        // 城市名称到ID的映射（常用城市）
+        const cityCodeMap = {
+            '北京': '101010100',
+            '上海': '101020100',
+            '广州': '101280100',
+            '深圳': '101280600',
+            '南京': '101190400',
+            '杭州': '101210100',
+            '成都': '101270100',
+            '重庆': '101040100',
+            '武汉': '101200100',
+            '西安': '101110100',
+            '天津': '101030100',
+            '苏州': '101190400',
+            '郑州': '101180100',
+            '长沙': '101250100',
+            '沈阳': '101070101',
+            '青岛': '101120201',
+            '大连': '101070201',
+            '厦门': '101230201',
+            '宁波': '101210400',
+            '无锡': '101190400',
+            '佛山': '101280800',
+            '东莞': '101281601',
+            '昆明': '101290100',
+            '哈尔滨': '101050101',
+            '长春': '101060101',
+            '石家庄': '101090101',
+            '兰州': '101160101',
+            '太原': '101100101',
+            '合肥': '101220101',
+            '南昌': '101240101',
+            '南宁': '101300101',
+            '贵阳': '101260101',
+            '拉萨': '101140101',
+            '乌鲁木齐': '101130101',
+            '呼和浩特': '101080101',
+            '银川': '101170101',
+            '西宁': '101150101'
+        };
+
+        // API地址
+        const API_BASE_URL = 'http://t.weather.itboy.net/api/weather/city/';
+
+        // 天气图标获取函数
+        function getWeatherIcon(weather) {
+            return weatherIcons[weather] || '🌤️';
+        }
+
+        // 格式化日期
+        function formatDate(date) {
+            const year = date.getFullYear();
+            const month = date.getMonth() + 1;
+            const day = date.getDate();
+            const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+            const weekday = weekdays[date.getDay()];
+            return `${year}年${month}月${day}日 ${weekday}`;
+        }
+
+        // 格式化短日期
+        function formatShortDate(date) {
+            const month = date.getMonth() + 1;
+            const day = date.getDate();
+            const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+            const weekday = weekdays[date.getDay()];
+            return `${month}/${day} ${weekday}`;
+        }
+
+        // 从API获取天气数据
+        async function fetchWeatherFromAPI(cityId) {
+            try {
+                const response = await fetch(API_BASE_URL + cityId, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                
+                const data = await response.json();
+                return data;
+            } catch (error) {
+                console.error('API请求失败:', error);
+                throw error;
+            }
+        }
+
+        // 生成模拟天气数据（备用）
+        function generateMockWeather(city) {
+            const forecasts = [];
+            const baseDate = new Date();
+            
+            let seed = 0;
+            for (let i = 0; i < city.length; i++) {
+                seed += city.charCodeAt(i);
+            }
+            
+            const baseTemp = 5 + (seed % 20);
+            const weatherTypes = ['晴', '多云', '小雨', '阴'];
+            
+            for (let i = 0; i < 7; i++) {
+                const forecastDate = new Date(baseDate);
+                forecastDate.setDate(baseDate.getDate() + i);
+                
+                const weatherType = weatherTypes[(seed + i) % weatherTypes.length];
+                const tempMin = baseTemp - 3 + (seed % 5);
+                const tempMax = baseTemp + 3 + (seed % 5);
+                
+                forecasts.push({
+                    date: forecastDate,
+                    weather: weatherType,
+                    tempMin: tempMin,
+                    tempMax: tempMax
+                });
+            }
+            
+            return forecasts;
+        }
+
+        // 搜索天气
+        async function searchWeather() {
+            const city = document.getElementById('cityInput').value.trim();
+            
+            if (!city) {
+                alert('请输入城市名称');
+                return;
+            }
+
+            // 显示加载状态
+            document.getElementById('loading').classList.add('active');
+            document.getElementById('error').classList.remove('active');
+            document.getElementById('weatherContainer').classList.remove('active');
+
+            let weatherData = null;
+            let useMockData = false;
+
+            // 尝试从API获取数据
+            const cityId = cityCodeMap[city];
+            if (cityId) {
+                try {
+                    const apiData = await fetchWeatherFromAPI(cityId);
+                    if (apiData && apiData.status === 200) {
+                        weatherData = apiData;
+                        document.getElementById('apiStatus').textContent = '✅ 后端API连接成功';
+                        document.getElementById('apiStatus').className = 'api-status success';
+                    }
+                } catch (error) {
+                    console.log('API请求失败，使用模拟数据');
+                }
+            }
+
+            // 如果API获取失败，使用模拟数据
+            if (!weatherData) {
+                document.getElementById('apiStatus').textContent = '⚠️ 后端API连接失败，使用模拟数据';
+                document.getElementById('apiStatus').className = 'api-status error';
+                weatherData = generateMockWeather(city);
+                weatherData.isMock = true;
+                useMockData = true;
+            }
+
+            // 隐藏加载状态
+            document.getElementById('loading').classList.remove('active');
+
+            // 显示天气数据
+            displayWeather(city, weatherData);
+            document.getElementById('weatherContainer').classList.add('active');
+        }
+
+        // 显示天气数据
+        function displayWeather(city, data) {
+            let forecasts = [];
+
+            if (data.isMock) {
+                // 模拟数据
+                forecasts = data;
+                const current = forecasts[0];
+                document.getElementById('cityName').textContent = city;
+                document.getElementById('currentDate').textContent = formatDate(current.date);
+                document.getElementById('currentIcon').textContent = getWeatherIcon(current.weather);
+                document.getElementById('currentTemp').textContent = `${Math.round((current.tempMin + current.tempMax) / 2)}°C`;
+                document.getElementById('weatherDesc').textContent = current.weather;
+                document.getElementById('maxTemp').textContent = `${current.tempMax}°C`;
+                document.getElementById('minTemp').textContent = `${current.tempMin}°C`;
+            } else {
+                // 真实API数据
+                const cityInfo = data.cityInfo;
+                const yesterday = data.yesterday;
+                const forecast = data.forecast;
+
+                // 获取城市名称
+                document.getElementById('cityName').textContent = cityInfo.city || city;
+                document.getElementById('currentDate').textContent = formatDate(new Date());
+
+                // 获取今天的天气（第一个预报）
+                const today = forecast[0];
+                if (today) {
+                    const todayType = today.type;
+                    document.getElementById('currentIcon').textContent = getWeatherIcon(todayType);
+                    document.getElementById('weatherDesc').textContent = today.type;
+                    document.getElementById('maxTemp').textContent = `${today.high.replace('↑', '')}`;
+                    document.getElementById('minTemp').textContent = `${today.low.replace('↓', '')}`;
+                    document.getElementById('currentTemp').textContent = `${today.low.replace('↓', '').replace('℃', '').replace('°', '')}°C`;
+                }
+
+                // 处理预报数据
+                // 包含昨天和未来的预报
+                forecasts = [];
+                
+                // 添加昨天的数据
+                if (yesterday) {
+                    const yesterdayDate = new Date();
+                    yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+                    forecasts.push({
+                        date: yesterdayDate,
+                        weather: yesterday.type,
+                        tempHigh: yesterday.high,
+                        tempLow: yesterday.low
+                    });
+                }
+
+                // 添加今天的预报和未来6天
+                forecast.forEach((item, index) => {
+                    const forecastDate = new Date();
+                    forecastDate.setDate(forecastDate.getDate() + index);
+                    forecasts.push({
+                        date: forecastDate,
+                        weather: item.type,
+                        tempHigh: item.high,
+                        tempLow: item.low
+                    });
+                });
+
+                // 只取前7天
+                forecasts = forecasts.slice(0, 7);
+            }
+
+            // 显示7天预报
+            const forecastContainer = document.getElementById('forecastContainer');
+            forecastContainer.innerHTML = '';
+
+            forecasts.forEach((forecast, index) => {
+                const card = document.createElement('div');
+                card.className = 'forecast-card';
+                
+                let tempDisplay = '';
+                if (forecast.tempHigh && forecast.tempLow) {
+                    tempDisplay = `${forecast.tempLow.replace('↓', '').replace('↑', '')} ~ ${forecast.tempHigh.replace('↑', '')}`;
+                } else {
+                    tempDisplay = `${forecast.tempMin}°C ~ ${forecast.tempMax}°C`;
+                }
+
+                card.innerHTML = `
+                    <div class="forecast-date">${formatShortDate(forecast.date)}</div>
+                    <div class="forecast-icon">${getWeatherIcon(forecast.weather)}</div>
+                    <div class="forecast-weather">${forecast.weather}</div>
+                    <div class="forecast-temp">${tempDisplay}</div>
+                `;
+                
+                forecastContainer.appendChild(card);
+            });
+        }
+
+        // 监听回车键
+        document.getElementById('cityInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchWeather();
+            }
+        });
+
+        // 页面加载完成后测试API连接
+        window.addEventListener('load', function() {
+            // 测试API是否可用
+            fetch(API_BASE_URL + '101010100', { method: 'GET' })
+                .then(response => {
+                    if (response.ok) {
+                        document.getElementById('apiStatus').textContent = '✅ 后端API连接正常';
+                        document.getElementById('apiStatus').className = 'api-status success';
+                    } else {
+                        throw new Error('API不可用');
+                    }
+                })
+                .catch(error => {
+                    document.getElementById('apiStatus').textContent = '⚠️ 后端API未连接，将使用模拟数据';
+                    document.getElementById('apiStatus').className = 'api-status error';
+                });
+        });
+    </script>
+</body>
+</html>
